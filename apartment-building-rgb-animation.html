@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Apartment Building RGB Animation</title>
+  <style>
+    body {
+      background: #222;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .building {
+      display: grid;
+      grid-template-columns: repeat(6, 40px);
+      grid-template-rows: repeat(8, 40px);
+      gap: 6px;
+      background: #444;
+      padding: 20px;
+      border-radius: 14px;
+      box-shadow: 0 0 32px #0008;
+    }
+    .window {
+      width: 40px;
+      height: 40px;
+      background: #111;
+      border-radius: 6px;
+      box-shadow: 0 0 8px #fff2 inset;
+      transition: background 0.4s;
+    }
+    .door {
+      grid-column: 3 / span 2;
+      grid-row: 8;
+      width: 84px;
+      height: 40px;
+      background: #7f5a36;
+      border-radius: 0 0 12px 12px;
+      margin: auto;
+      box-shadow: 0 0 10px #0008 inset;
+    }
+  </style>
+</head>
+<body>
+  <div class="building" id="building">
+    <!-- 48 windows (6x8), last row has a door in the center -->
+    <!-- We will render windows and a door via JS -->
+  </div>
+  <script>
+    const building = document.getElementById('building');
+    // Render windows
+    for (let row = 1; row <= 8; row++) {
+      for (let col = 1; col <= 6; col++) {
+        // Door position
+        if (row === 8 && (col === 3 || col === 4)) {
+          if (col === 3) { // Render only once for door
+            const door = document.createElement('div');
+            door.className = 'door';
+            building.appendChild(door);
+          }
+          continue;
+        }
+        const win = document.createElement('div');
+        win.className = 'window';
+        win.dataset.row = row;
+        win.dataset.col = col;
+        building.appendChild(win);
+      }
+    }
+
+    // Animate windows with RGB colors
+    function rgbColor(t, row, col) {
+      // Create phase offsets for variety
+      const freq = 0.5 + row * 0.05 + col * 0.03;
+      const r = Math.floor(128 + 127 * Math.sin(freq * t + row));
+      const g = Math.floor(128 + 127 * Math.sin(freq * t + col + 2));
+      const b = Math.floor(128 + 127 * Math.sin(freq * t + row + col + 4));
+      return `rgb(${r},${g},${b})`;
+    }
+
+    function animateWindows() {
+      const windows = document.querySelectorAll('.window');
+      const t = performance.now() * 0.002;
+      windows.forEach(win => {
+        const row = +win.dataset.row;
+        const col = +win.dataset.col;
+        win.style.background = rgbColor(t, row, col);
+        win.style.boxShadow = `0 0 12px ${win.style.background}88, 0 0 8px #fff2 inset`;
+      });
+      requestAnimationFrame(animateWindows);
+    }
+
+    animateWindows();
+  </script>
+</body>
+</html>
